@@ -1,0 +1,150 @@
+id: E000029
+title: Ternary penalty against width with Muon and AdamW (small transformer)
+slug: width-ternary-muon
+status: concluded
+derived_from: E000028
+techniques:
+- Muon optimizer
+- ternary weights
+- model width scaling
+- small transformer
+references:
+- title: When are 1.58 bits enough? A Bottom-up Exploration of BitNet Quantization (arXiv:2411.05882)
+  url: https://arxiv.org/html/2411.05882v1
+  reason: small BitNet studies
+- title: Direct Quantized Training of Language Models with Stochastic Rounding (arXiv:2412.04787)
+  url: https://arxiv.org/pdf/2412.04787
+  reason: gap narrows with model size
+- title: Effective Quantization of Muon Optimizer States (arXiv:2509.23106)
+  url: https://arxiv.org/abs/2509.23106
+  reason: Muon with quantized state
+pros:
+- Ternary penalty falls steadily with width, to under 2.3% of the loss at d = 256
+- Muon tolerates ternary weights better at the widest size
+cons:
+- Four widths and one depth only
+- Muon's advantage partly reflects saturation of the full-precision model
+- Optimizer effect at a fixed width depends on the tuning draw
+potential_benefits: 'Guidance for sizing small ternary models: widen before changing the optimizer'
+fields:
+- efficient language models
+- low-precision training
+conclusion: 'The ternary penalty falls over the four widths tested (d = 32 to 256) and falls faster with Muon: slopes of -0.067
+  (AdamW) and -0.089 (Muon) nats/char per doubling of width, difference -0.023 (95% CI -0.028 to -0.017), although at d =
+  256 the full-precision Muon model had saturated'
+concluded_on: '2026-12-22'
+hypothesis:
+  h1: The slope of the ternary penalty against log2(width) is more negative with Muon than with AdamW (difference of slopes
+    < 0, 95% bootstrap CI upper limit below 0).
+  h0: The difference of slopes is >= 0 or its CI includes 0.
+  preregistered_on: '2026-12-22'
+findings:
+- id: F-073
+  kind: positive
+  statement: In a 4-layer character GPT with ternary hidden weights the loss penalty against full precision falls with width,
+    from +0.238 (d = 32) to +0.036 (d = 256) nats/char with AdamW and from +0.272 to +0.009 with Muon; per doubling of width
+    the slope is -0.067 (AdamW) and -0.089 (Muon).
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+- id: F-074
+  kind: positive
+  statement: The ternary penalty falls faster with Muon than with AdamW (slope difference -0.023 per doubling, 95% bootstrap
+    CI -0.028 to -0.017), but part of the effect is the full-precision Muon model saturating from d = 128 to d = 256 (1.568
+    to 1.574).
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+- id: F-075
+  kind: negative
+  statement: The Muon-minus-AdamW difference in ternary penalty changes sign with width (+0.034 at d = 32, -0.027 at d = 256)
+    and differs from E000028 at d = 128 (+0.034 there, -0.016 here), so single-width comparisons of the two optimizers' ternary
+    penalties are fragile.
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+ers:
+  conclusion:
+    date: '2026-12-22'
+    N: 2.0
+    E: 3.5
+    R: 2.5
+    trl: 3
+    A: 2.0
+    C: 4.0
+    justification:
+      N: Gap-with-scale claims exist for large BitNet models and width in small BitNet models has been studied; the width
+        sweep crossed with the optimizer was not found in snippet-level searches; scored 2.0 consistently with comparable
+        experiments.
+      E: '10 seeds in each of 16 cells (4 widths x 2 optimizers x 2 precisions), every cell tuned separately. The ternary
+        penalty falls with width: slopes -0.067 (AdamW) and -0.089 (Muon) nats/char per doubling, slope difference -0.023
+        (95% bootstrap CI -0.028 to -0.017), confirmed in sign; but the full-precision Muon model saturates at d = 256 (1.568
+        to 1.574) and the optimizer difference changes sign across widths. Four widths, one depth and one text keep it at
+        3.5.'
+      R: Pinned `uv.lock`, committed code and configs, one reproduce command; not run from a clean clone at the time of conclusion,
+        not bit-deterministic.
+      T: 'TRL 3: experimental proof of concept on small models.'
+      A: Informs how wide a small ternary model must be, at toy scale; the slopes describe four widths, not a scaling law.
+      C: Ternary weights and Muon are both active topics (rated 4.0, as are the other Muon experiments).
+    search_queries:
+    - BitNet b1.58 ternary weights loss gap shrinks with model width scaling small models
+    corrected_on: '2026-12-22'
+  last_commit:
+    date: '2026-12-22'
+    N: 2.0
+    E: 3.5
+    R: 3.0
+    trl: 3
+    A: 2.0
+    C: 4.0
+    justification:
+      N: 'Rescored 2026-12-22: N aligned with the novelty given to comparable experiments. Value at conclusion was 2.5 (Gap-with-scale
+        claims exist for large BitNet models; a width sweep at fixed depth crossing ternary and optimizer was not found in
+        snippet-level searches.)'
+      E: 'Rescored 2026-12-22: E re-applied from the rubric (equivalence shown scores 3; 10 seeds with d >= 1.2 and p < 0.001
+        on one data set scores 4). Value at conclusion was 3 (16 cells, equal tuning budget per cell, 10 seeds, a pre-registered
+        slope contrast with bootstrap CI; one depth, one text, saturation at d = 256.)'
+      R: 'Rescored 2026-12-22: R = 3.0, the rubric anchor (one-command reproduction with pinned environment); earlier R values
+        of 2.5 or 3.5 were not distinguished by evidence. Value at conclusion was 3.5 (Pinned uv.lock, code and configs committed,
+        about 2.5 hours on one consumer GPU; not bit-deterministic.)'
+      T: 'TRL 3: experimental proof of concept on small models.'
+      A: 'Rescored 2026-12-22: A re-applied from the rubric (1 = gain only in a toy setting; 3 = >= 10% gain on a standard
+        benchmark). Value at conclusion was 3 (Informs how wide a small ternary model must be, at toy scale.)'
+      C: 'Rescored 2026-12-22: C made consistent across Muon experiments (4.0). Value at conclusion was 3.5 (Ternary and Muon
+        are both current.)'
+    search_queries:
+    - BitNet b1.58 ternary weights loss gap shrinks with model width scaling small models
+ers_original_published:
+  value: 2.83
+  published_on: '2026-12-22'
+  corrected_on: '2026-12-22'
+  N: 2.5
+  E: 3.0
+  R: 3.5
+  trl: 3
+  A: 3.0
+  C: 3.5
+  note: 'The value published at conclusion was anchored: the six sub-scores were identical in E000023 and E000026-E000029 (N 2.5, E
+    3.0, R 3.5, TRL 3, A 3.0, C 3.5) although the results differ, so it was not a score of this experiment''s own evidence.
+    It was replaced on 2026-12-22 by the rubric-based score of the same evidence (N, E, A, C as re-scored at the last commit;
+    R 2.5 as in E000001-E000020 because no clean-clone run existed at conclusion). The git history keeps the original.'
+keywords:
+- ternary weights
+- model width
+- Muon optimizer
+- small transformer
+- scaling
+- reproducibility
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+abstract: Ternary weights cost accuracy in small models, and the cost is said to shrink with scale. We trained a character-level
+  GPT at four widths (32 to 256), in full precision and with ternary hidden weights, with AdamW and Muon, tuning each of 16
+  cells with 12 trials and running 10 seeds. The ternary penalty fell with width under both optimizers (slopes -0.067 and
+  -0.089 nats/char per doubling), faster under Muon (difference -0.023, 95% CI -0.028 to -0.017). At d = 256 the Muon penalty
+  was 0.009 nats/char, partly because the full-precision Muon model stopped improving.

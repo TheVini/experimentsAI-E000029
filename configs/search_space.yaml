@@ -1,0 +1,31 @@
+# Equal tuning budget: 12 random-search trials per arm; trial i has the same quantile draws in every arm (same optimizer family ranges).
+sampler_seed: 20261223
+n_trials: 12
+steps_tune: 750
+steps_final: 1500
+tune_seed: 1000
+batch_size: 64
+context: 128
+warmup_frac: 0.05
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+space:
+  adamw: {lr: [1.0e-4, 1.0e-2], wd: [1.0e-3, 3.0e-1], beta2: [0.9, 0.999]}
+  muon:  {lr: [2.0e-3, 2.0e-1], wd: [1.0e-3, 3.0e-1], aux_lr: [1.0e-3, 1.0e-2]}
+widths: [32, 64, 128, 256]
+arms:
+  fp_adamw_d32: "fp GPT, adamw, d_model 32"
+  fp_muon_d32: "fp GPT, muon, d_model 32"
+  tern_adamw_d32: "tern GPT, adamw, d_model 32"
+  tern_muon_d32: "tern GPT, muon, d_model 32"
+  fp_adamw_d64: "fp GPT, adamw, d_model 64"
+  fp_muon_d64: "fp GPT, muon, d_model 64"
+  tern_adamw_d64: "tern GPT, adamw, d_model 64"
+  tern_muon_d64: "tern GPT, muon, d_model 64"
+  fp_adamw_d128: "fp GPT, adamw, d_model 128"
+  fp_muon_d128: "fp GPT, muon, d_model 128"
+  tern_adamw_d128: "tern GPT, adamw, d_model 128"
+  tern_muon_d128: "tern GPT, muon, d_model 128"
+  fp_adamw_d256: "fp GPT, adamw, d_model 256"
+  fp_muon_d256: "fp GPT, muon, d_model 256"
+  tern_adamw_d256: "tern GPT, adamw, d_model 256"
+  tern_muon_d256: "tern GPT, muon, d_model 256"
