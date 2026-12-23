@@ -9,7 +9,8 @@ authors:
 version: "1.0.0"
 date-released: "2026-12-22"
 license: CC-BY-4.0
-# PLACEHOLDER: add `repository-code:` and `doi:` once the public repository and a Zenodo record exist.
+repository-code: "https://github.com/TheVini/experimentsAI-E000029"
+doi: "10.5281/zenodo.25573037"
 abstract: "Ternary weights cost accuracy in small models, and the cost is said to shrink with scale. We trained a character-level GPT at four widths (32 to 256), in full precision and with ternary hidden weights, with AdamW and Muon, tuning each of 16 cells with 12 trials and running 10 seeds. The ternary penalty fell with width under both optimizers (slopes -0.067 and -0.089 nats/char per doubling), faster under Muon (difference -0.023, 95% CI -0.028 to -0.017). At d = 256 the Muon penalty was 0.009 nats/char, partly because the full-precision Muon model stopped improving."
 keywords:
   - "ternary weights"
